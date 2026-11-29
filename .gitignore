@@ -8,7 +8,7 @@ Thumbs.db
 *.swp
 *.swo
 
-# Node (in case anyone adds tooling later)
+# Node / Vite
 node_modules/
 npm-debug.log*
 
@@ -20,7 +20,7 @@ build/
 .env
 .env.local
 
-# Python (uv venvs + build artifacts)
+# Python (legacy local tooling)
 .venv/
 **/.venv/
 __pycache__/

@@ -1,250 +1,43 @@
-# portfolio
+# Baffour Kusi Frimpong — Portfolio
 
-A personal portfolio styled as a Linux terminal (CachyOS / Catppuccin aesthetic).
-Static site, zero backend, $0/month on Google Cloud Run.
-
-**Live:** https://portfolio-153338224716.europe-west1.run.app
-
-## What's here
-
-- Hybrid terminal: an autoplay intro sequence (asciinema-style) hands off to a
-  real interactive prompt.
-- Whitelisted command parser (no real shell, no XSS through command input).
-- CachyOS / Catppuccin palette with JetBrains Mono, a blinking block cursor,
-  and a 16-line neofetch-style logo.
-- Project cards with live demo + GitHub links (no "coming soon" entries).
-- CV served as a static PDF — no auth, no download tracking, no backend.
-- Mobile-friendly, accessible (focusable input, role=log screen, ARIA labels),
-  honors `prefers-reduced-motion`.
-
-## Commands
-
-| command              | what it does                                         |
-| -------------------- | ---------------------------------------------------- |
-| `neofetch`           | banner with role, stack, location, "uptime"          |
-| `whoami`             | one-paragraph bio                                    |
-| `about`              | longer bio and career story (`cat about.md`)         |
-| `projects`           | current work + shipped projects at a glance (`work`) |
-| `ls`                 | list directory contents (`ls projects/`, `ls socials/`) |
-| `cat`                | read a file (`cat projects/<slug>.md` for full card) |
-| `contact`            | GitHub / LinkedIn / email                            |
-| `theme`              | list or switch color theme (cachyos · matrix · solarized · tokyo, persisted) |
-| `wget cv.pdf`        | download the CV (real `<a download>`)                |
-| `clear`              | clear the screen (Ctrl+L too)                        |
-| `help` / `man`       | list commands                                        |
-| `sudo hire-me`       | easter egg, opens your mail client                   |
-| `date` / `pwd` / `uname -a` | the classics                                    |
-
-Tab completes commands, ↑/↓ walks history, Ctrl+L clears, Ctrl+C cancels
-the current line.
-
-## Tech
-
-- **Plain HTML / CSS / ES modules** — no framework, no build step.
-- **nginx:alpine** for serving — small image, fast cold starts.
-- **Google Cloud Run** for hosting — free tier covers a portfolio site.
-- Fonts: JetBrains Mono (Google Fonts) with system monospace fallbacks.
-
-No npm install. No bundler. No node_modules.
-
-## Project structure
-
-```
-.
-├── index.html        # single page; the terminal markup
-├── style.css         # CachyOS / Catppuccin palette + terminal styling, themes
-├── main.js           # autoplay, input handling, tab completion, history
-├── data.js           # profile, projects, command implementations
-├── nginx.conf        # Cloud Run nginx config (port templated at start)
-├── entrypoint.sh     # injects $PORT into nginx.conf and runs nginx
-├── Dockerfile        # nginx:1.27-alpine + static assets
-├── scripts/
-│   ├── pyproject.toml
-│   └── img2ascii.py  # image -> ASCII art (for the neofetch logo)
-├── .dockerignore
-└── cv.pdf, resume.pdf   # drop in before building (optional)
-```
-
-## Generating the neofetch logo from an image
-
-`data.js` ships with a hand-coded CachyOS-style ASCII logo. To replace it
-with one generated from your own image (your initials, a real CachyOS
-logo PNG, anything):
-
-```sh
-# One-time: install Pillow into a venv for the tooling
-uv sync --project scripts    # or: pip install -r scripts/requirements.txt
-
-# Convert
-uv run --project scripts scripts/img2ascii.py path/to/logo.png --width 50 --invert --as-js
-```
-
-The output is a `const LOGO = [...]` block you paste over the existing
-`LOGO` constant in `data.js`. The site colors it via CSS (per theme), so
-the ASCII just needs to be the right shape.
-
-Useful flags:
-
-| flag          | what it does                                                    |
-| ------------- | --------------------------------------------------------------- |
-| `--width N`   | output width in characters (40–60 is a good range)              |
-| `--ramp`      | `default` (70 chars, classic), `simple` (10 chars), or `block` (Unicode ░▒▓█) |
-| `--invert`    | use for dark-on-light source images                             |
-| `--aspect`    | vertical squish factor (default 0.5, tuned for JetBrains Mono)  |
-| `--as-js`     | wrap as a `const LOGO = [...]` literal ready to paste           |
-| `--out file`  | write to a file instead of stdout                               |
-
-Tweak `--width` and `--invert` until the result looks like a logo at a
-glance, not a noisy gradient.
+A React terminal-style portfolio focused on Python backend and AI engineering. Content lives in [`my_info.json`](my_info.json); there is no database or server.
 
 ## Local development
 
-```sh
-# Any static file server works. Python is fine:
-python3 -m http.server 8000
-
-# Or, if you have Node:
-npx --yes serve -l 8000 .
-```
-
-Open <http://localhost:8000>.
-
-The site has no build step, so editing any file and refreshing the browser
-is the whole dev loop.
-
-## Deploy to Google Cloud Run
-
-Two things: a one-time GCP bootstrap (you do on your laptop), and CI that
-handles every subsequent deploy automatically.
-
-### 1. One-time GCP bootstrap
-
-Run these once with `gcloud` authenticated and a project selected. Replace
-`YOUR_GH_USER` with the GitHub user/org that owns this repo and
-`YOUR_GCP_PROJECT` with the GCP project id.
+Requires Node.js 20.19+ or 22+.
 
 ```sh
-PROJECT=YOUR_GCP_PROJECT
-REGION=europe-west1
-REPO=portfolio
-SA="github-deploy@${PROJECT}.iam.gserviceaccount.com"
-
-# APIs
-gcloud services enable \
-  run.googleapis.com artifactregistry.googleapis.com \
-  iamcredentials.googleapis.com
-
-# Artifact Registry
-gcloud artifacts repositories create $REPO \
-  --repository-format=docker --location=$REGION
-
-# Service account for deploys (least-privilege roles)
-gcloud iam service-accounts create github-deploy --display-name="GitHub deploy"
-for role in roles/run.admin roles/artifactregistry.writer roles/iam.serviceAccountUser; do
-  gcloud projects add-iam-policy-binding $PROJECT \
-    --member="serviceAccount:$SA" --role="$role"
-done
-
-# Workload Identity Federation — GitHub OIDC, no JSON keys
-gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
-gcloud iam workload-identity-pools providers create-oidc github \
-  --location=global \
-  --workload-identity-pool=github \
-  --issuer-uri="https://token.actions.githubusercontent.com" \
-  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition="assertion.repository=='YOUR_GH_USER/portfolio'"
-
-PROJECT_NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
-gcloud iam service-accounts add-iam-policy-binding $SA \
-  --role="roles/iam.workloadIdentityUser" \
-  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/YOUR_GH_USER/portfolio"
-
-# Capture the WIF provider resource name — you'll put it in GitHub next.
-gcloud iam workload-identity-pools providers describe github \
-  --location=global --workload-identity-pool=github \
-  --format='value(name)'
+npm ci
+npm run dev
 ```
 
-### 2. GitHub repo config
-
-In **Settings → Secrets and variables → Actions → Variables**, add:
-
-| Variable | Example |
-|---|---|
-| `GCP_PROJECT_ID` | `your-gcp-project` |
-| `GCP_REGION` | `europe-west1` |
-| `GCP_ARTIFACT_REPO` | `portfolio` |
-| `GCP_SERVICE_NAME` | `portfolio` |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/github/providers/github` |
-| `GCP_SERVICE_ACCOUNT` | `github-deploy@your-gcp-project.iam.gserviceaccount.com` |
-
-No secrets are required.
-
-### 3. First deploy (bootstrap the Cloud Run service)
-
-Build and push a `bootstrap` image from your laptop, then deploy it once
-manually so the Cloud Run service exists. After this, CI owns deploys.
+Open the local URL printed by Vite (usually http://localhost:5173/portfolio/). To test the production build:
 
 ```sh
-docker build -t ${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/site:bootstrap .
-docker push  ${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/site:bootstrap
-
-gcloud run deploy portfolio \
-  --image=${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/site:bootstrap \
-  --region=$REGION \
-  --allow-unauthenticated \
-  --memory=128Mi --cpu=1 \
-  --min-instances=0 --max-instances=1 --concurrency=80
+npm run build
+npm run preview
 ```
 
-### 4. Continuous deployment
+## Edit content
 
-From here on, every push to `main` builds, pushes a new image, and
-rolls Cloud Run — no manual steps.
+Update `my_info.json` for your bio, experience, education, skills, project cards and links. The `cv` field names the downloadable PDF in `public/`. The `projects` array order controls the display order. Only include a `demo` URL when the app is live; leave it `null` otherwise. `repos` supports more than one source repository.
 
-- `.github/workflows/ci.yml` — runs on every PR: builds the image and
-  smoke-tests the container (catches Dockerfile regressions before they
-  reach `main`).
-- `.github/workflows/deploy.yml` — runs on push to `main`: builds, pushes
-  the image tagged `sha-<7-char>` and `latest`, and deploys to Cloud Run.
-  Uses the WIF service account — no long-lived keys in GitHub.
+To show self-assessed expertise in the terminal's `skills` (or `cat skills.txt`) output, add entries to `skills.expertise`:
 
-**Rollback.** The Cloud Run console shows each deploy as a separate
-revision; send 100% traffic to an older revision to roll back. Or push
-a revert commit — CI redeploys within ~30 s. The `deploy-production`
-concurrency group queues deploys, never cancels one in flight.
+```json
+{ "name": "C/C++", "level": 8 }
+```
 
-Cost: stays in the Cloud Run free tier (2M requests / month, 360k GB-seconds)
-as long as traffic stays small — which a portfolio site does.
+`level` must be an integer from 0 to 10. Other skills remain listed under `technologies` and `deployment` without a rating unless you add one yourself.
 
-## Customising
+## Terminal
 
-All personal data lives in `data.js`:
+Type `help` for commands. Start with `neofetch`, `about`, `projects`, or `contact`. Use `cat projects/<name>.md` for a project, `wget cv.pdf` to download the CV, and `theme` to choose a palette (Solarized is the default). Output appears with a brief typewriter effect; reduced-motion preferences disable it. The terminal supports command history (↑/↓), Tab completion and Ctrl+L to clear the screen. It is a React interface, not an OS shell; commands do not execute on a server.
 
-- `PROFILE` — name, role, company, contact, languages, bio
-- `PROJECTS` — array of project cards; each entry has `slug`, `title`,
-  `summary`, `stack`, `status`, `github`, `demo`, `origin`, `details`
-- `SOCIALS` — derived from `PROFILE.socials`
+## Deploy to GitHub Pages
 
-The current data mirrors `samples/my_resume.yaml` in this repo's parent
-project. To update, edit either file and keep them in sync. For new
-projects, add an entry to `PROJECTS` and run `ls projects/` again — the
-terminal will pick it up automatically.
+The workflow at `.github/workflows/pages.yml` builds and deploys on pushes to `main` (or manual dispatch). In the GitHub repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then push to `main` and check the Actions tab.
 
-If you don't have a live demo for a project, leave `demo: null` — the
-site will honestly show `TODO — not published yet` instead of a 404
-link.
+The expected project-site URL is **https://kinstugi.github.io/portfolio/** after the first successful deployment. `vite.config.js` sets the `/portfolio/` base path; if the repository name changes, update that setting. GitHub Pages is public: `my_info.json` is in the repository and the PDF named by its `cv` field is deployed from `public/`.
 
-Then rebuild and redeploy.
-
-## Accessibility
-
-- The terminal screen is a `role="log"` `aria-live="polite"` region.
-- Input has a label, focus is preserved, the cursor is visible.
-- The autoplay can be skipped with any key or click.
-- All animations honor `prefers-reduced-motion: reduce`.
-
-## License
-
-Code: MIT. Content (the bio, project descriptions, copy): yours, but
-be honest — the site makes a point of being that, and so should yours.
+The old Cloud Run service and Artifact Registry are **not** removed by changing this repository. If you no longer want them running or stored, delete those resources separately in Google Cloud.

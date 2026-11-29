@@ -1,0 +1,106 @@
+{
+  "name": "Baffour Kusi Frimpong",
+  "role": "Software Engineer",
+  "tagline": "Building reliable Python backends and useful AI tools.",
+  "location": "Heilbronn, Germany",
+  "availability": "Open to software engineering roles in Germany and the Netherlands.",
+  "intro": "I build Python backends and integrations that move data reliably. My recent work includes supplier crawlers, FastAPI integrations and asynchronous pipelines. I am currently developing my systems skills at 42 Heilbronn.",
+  "focus": ["Python", "FastAPI", "SQL", "React", "Cloud", "C / C++"],
+  "skills": {
+    "expertise": [
+      { "name": "C/C++", "level": 8 },
+      { "name": "Python", "level": 9 },
+      { "name": "Javascript", "level": 7 },
+      { "name": "Cloud", "level": 5 },
+      { "name": "SQL", "level": 8 }
+    ],
+    "technologies": ["C/C++", "Python", "SQL", "JavaScript", "React", "Pytest", "MongoDB", "Redis", "FastAPI", "REST APIs"],
+    "deployment": ["Linux", "Git", "Docker", "CI/CD", "Google Cloud Run", "OpenTelemetry"]
+  },
+  "languages": ["English (C1)", "Turkish (C1)", "German (A2)"],
+  "email": "baffour.frimpong@outlook.com",
+  "cv": "Baffour_Kusi_Frimpong_FlowCV_Resume_2026-11-28.pdf",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/kinstugi" }
+  ],
+  "about": "My background spans embedded systems and backend engineering. I started by developing microcontroller-based devices and automating scan processing with Python and OpenCV at Yongatek. At Codecks, INOP BV and TradeComply, I worked on FastAPI services, integrations, data pipelines and production monitoring. I have an MSc in Software Engineering and a BSc in Mechatronics Engineering from Kocaeli University. I am currently doing software development training at 42 Heilbronn.",
+  "experience": [
+    {
+      "role": "Software Engineer (part-time)",
+      "company": "TradeComply",
+      "period": "Jun 2025 — Apr 2026",
+      "location": "Heilbronn, Germany",
+      "description": "Built Python crawlers that onboarded 120+ suppliers and reduced data latency by 40%. Introduced OpenTelemetry monitoring and reduced production incidents from 12 to 2 per month."
+    },
+    {
+      "role": "Software Engineer (working student)",
+      "company": "INOP BV",
+      "period": "Feb 2024 — Aug 2025",
+      "location": "Amsterdam, Netherlands",
+      "description": "Built FastAPI integrations with 15+ external APIs and asynchronous pipelines processing more than 2 million records daily. Added automated integration tests with Pytest."
+    },
+    {
+      "role": "Software Engineer, Backend Systems",
+      "company": "Codecks",
+      "period": "Feb 2021 — Jan 2024",
+      "location": "Istanbul, Türkiye",
+      "description": "Developed FastAPI and Pydantic services handling 500,000+ requests daily with 99.9% uptime. Optimized MongoDB queries and data access, improving performance by 45%."
+    },
+    {
+      "role": "Embedded Systems Engineer (internship)",
+      "company": "Yongatek",
+      "period": "May 2019 — Feb 2021",
+      "location": "Istanbul, Türkiye",
+      "description": "Developed and debugged microcontroller-based devices and communication workflows. Automated scan processing with Python and OpenCV."
+    }
+  ],
+  "education": [
+    {
+      "program": "Software Development Training",
+      "institution": "42 Heilbronn",
+      "period": "Apr 2026 — present",
+      "location": "Heilbronn, Germany"
+    },
+    {
+      "program": "MSc Software Engineering",
+      "institution": "Kocaeli University",
+      "period": "Sep 2023 — Jun 2025",
+      "location": "Kocaeli, Türkiye"
+    },
+    {
+      "program": "BSc Mechatronics Engineering",
+      "institution": "Kocaeli University",
+      "period": "Sep 2015 — Jun 2020",
+      "location": "Kocaeli, Türkiye"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Friday Karaoke",
+      "category": "Featured · Live",
+      "summary": "A QR-based song queue and host dashboard for karaoke events, built with FastAPI, React and Redis. Containerized with Docker and deployed to Google Cloud Run through CI/CD.",
+      "stack": ["Python", "FastAPI", "React", "Redis", "Docker", "Cloud Run"],
+      "demo": "https://karaoke-app-ywmqmgfyoa-uc.a.run.app/host",
+      "repos": [{ "label": "Source code", "url": "https://github.com/kinstugi/friday-karaoke" }]
+    },
+    {
+      "title": "AI Quotation Bot",
+      "category": "42 Heilbronn · Project",
+      "summary": "A Python agent that classifies customer emails, extracts requirements, researches products and drafts sales quotations for human review.",
+      "stack": ["Python", "FastAPI", "PydanticAI"],
+      "demo": null,
+      "repos": []
+    },
+    {
+      "title": "My CV Generator",
+      "category": "Earlier work · Live",
+      "summary": "A full-stack CV builder with resume management, AI-assisted tailoring to job descriptions and PDF export. Built with C#/.NET before my current Python focus.",
+      "stack": ["C#", "ASP.NET Core", "React", "PostgreSQL", "Groq", "QuestPDF"],
+      "demo": "https://my-cv-gen-frontend.web.app/",
+      "repos": [
+        { "label": "Backend", "url": "https://github.com/kinstugi/my_cv_gen_api" },
+        { "label": "Frontend", "url": "https://github.com/kinstugi/my_cv_gen_frontend" }
+      ]
+    }
+  ]
+}
