@@ -40,13 +40,16 @@ function Project({ project }) {
 function Neofetch() {
   return (
     <div className="neofetch">
-      <pre className="ascii" aria-hidden="true">{`     ╭─────────╮
-     │  ◇   ◇  │
-     │    ▿    │
-     ╰──┬───┬──╯
-   ╭────┴───┴────╮
-   │  { python }  │
-   ╰──────────────╯`}</pre>
+      <pre className="ascii" aria-hidden="true">{`  ╭──────────────────────╮
+  │  ██████╗ ███████╗    │
+  │  ██╔══██╗██╔════╝    │
+  │  ██████╔╝█████╗      │
+  │  ██╔══██╗██╔══╝      │
+  │  ██████╔╝██║         │
+  │  ╚═════╝ ╚═╝         │
+  ├──────────┬───────────┤
+  │  PYTHON  │  SYSTEMS  │
+  ╰──────────┴───────────╯`}</pre>
       <div className="specs">
         <Title>{info.name}<span className="cyan">@portfolio</span></Title>
         <div className="separator">──────────────────────────</div>
